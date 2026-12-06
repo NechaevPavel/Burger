@@ -70,6 +70,7 @@ class MainActivity : Activity() {
         content.addView(buildResetButton(), LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, dp(54)
         ))
+        addAuthorSignature(content, centered = true)
 
         val scroll = ScrollView(this).apply {
             isFillViewport = true
@@ -99,6 +100,7 @@ class MainActivity : Activity() {
         left.addView(buildResetButton(), LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, dp(50)
         ))
+        addAuthorSignature(left, centered = false)
 
         root.addView(left, LinearLayout.LayoutParams(0,
             ViewGroup.LayoutParams.MATCH_PARENT, 0.82f
@@ -117,7 +119,7 @@ class MainActivity : Activity() {
             letterSpacing = 0.18f
         }, matchWrap())
 
-        parent.addView(text("Карманный\nсчётчик", if (landscape) 27f else 30f, Color.WHITE, true).apply {
+        parent.addView(text("Карманный\\nсчётчик", if (landscape) 27f else 30f, Color.WHITE, true).apply {
             gravity = alignment
             setLineSpacing(0f, 0.96f)
         }, matchWrap().apply { topMargin = dp(9) })
@@ -125,6 +127,45 @@ class MainActivity : Activity() {
         parent.addView(text("Ничего лишнего. Просто считай.", 13f, mutedColor).apply {
             gravity = alignment
         }, matchWrap().apply { topMargin = dp(9) })
+    }
+
+    private fun addAuthorSignature(parent: LinearLayout, centered: Boolean) {
+        val signature = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            val mark = TextView(this@MainActivity).apply {
+                text = "M"
+                textSize = 17f
+                setTextColor(mintColor)
+                typeface = Typeface.create("sans-serif", Typeface.BOLD)
+                gravity = Gravity.CENTER
+                background = rounded(tileColor, 10).apply {
+                    setStroke(dp(1), mintSoft)
+                }
+            }
+            addView(mark, LinearLayout.LayoutParams(dp(34), dp(34)))
+
+            val labels = LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_VERTICAL
+                addView(text("CRAFTED BY MARK", 9f, mintColor, true).apply {
+                    letterSpacing = 0.15f
+                }, matchWrap())
+                addView(text("Small tools. Thoughtfully made.", 9f, mutedColor), matchWrap().apply {
+                    topMargin = dp(3)
+                })
+            }
+            addView(labels, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { marginStart = dp(9) })
+        }
+        parent.addView(signature, LinearLayout.LayoutParams(
+            if (centered) ViewGroup.LayoutParams.WRAP_CONTENT else ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply {
+            topMargin = dp(18)
+            if (centered) gravity = Gravity.CENTER
+        })
     }
 
     private fun buildCounterPanel(compact: Boolean): LinearLayout {
