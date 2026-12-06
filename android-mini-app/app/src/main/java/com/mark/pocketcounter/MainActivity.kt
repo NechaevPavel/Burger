@@ -101,15 +101,21 @@ class MainActivity : Activity() {
             ViewGroup.LayoutParams.MATCH_PARENT, dp(68)
         ))
 
-        buttons.addView(button("−", panelColor, Color.WHITE, 25f), 
-            LinearLayout.LayoutParams(0, dp(64), 1f).apply { marginEnd = dp(10) }
-        ).setOnClickListener {
-            if (count > 0) changeCount(count - 1)
+        val minusButton = button("−", panelColor, Color.WHITE, 25f).apply {
+            setOnClickListener {
+                if (count > 0) changeCount(count - 1)
+            }
         }
+        buttons.addView(minusButton,
+            LinearLayout.LayoutParams(0, dp(64), 1f).apply { marginEnd = dp(10) }
+        )
 
-        buttons.addView(button("+", mintColor, backgroundColor, 29f),
+        val plusButton = button("+", mintColor, backgroundColor, 29f).apply {
+            setOnClickListener { changeCount(count + 1) }
+        }
+        buttons.addView(plusButton,
             LinearLayout.LayoutParams(0, dp(64), 1f).apply { marginStart = dp(10) }
-        ).setOnClickListener { changeCount(count + 1) }
+        )
 
         panel.addView(text("Счёт сохраняется автоматически", 12f, mutedColor).apply {
             gravity = Gravity.CENTER
