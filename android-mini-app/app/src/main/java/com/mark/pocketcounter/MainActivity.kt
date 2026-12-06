@@ -4,9 +4,11 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.Context
 import android.content.res.Configuration
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.StateListDrawable
 import android.os.Build
 import android.os.Bundle
 import android.os.VibrationEffect
@@ -179,7 +181,7 @@ class MainActivity : Activity() {
             ViewGroup.LayoutParams.MATCH_PARENT, 1f
         ).apply { marginEnd = dp(8) })
 
-        val plusButton = button("+", mintColor, backgroundColor, if (compact) 29f else 32f).apply {
+        val plusButton = button("+", tileColor, Color.WHITE, if (compact) 29f else 32f, outlined = true).apply {
             setOnClickListener { if (count < Int.MAX_VALUE) changeCount(count + 1) }
         }
         buttons.addView(plusButton, LinearLayout.LayoutParams(0,
@@ -243,12 +245,23 @@ class MainActivity : Activity() {
     ) = Button(this).apply {
         text = label
         textSize = size
-        setTextColor(textColor)
         isAllCaps = false
         stateListAnimator = null
-        background = rounded(color, 18).apply {
+        val normalBackground = rounded(color, 18).apply {
             if (outlined) setStroke(dp(1), mintSoft)
         }
+        val pressedBackground = rounded(mintColor, 18)
+        background = StateListDrawable().apply {
+            addState(intArrayOf(android.R.attr.state_pressed), pressedBackground)
+            addState(intArrayOf(), normalBackground)
+        }
+        setTextColor(ColorStateList(
+            arrayOf(
+                intArrayOf(android.R.attr.state_pressed),
+                intArrayOf()
+            ),
+            intArrayOf(backgroundColor, textColor)
+        ))
         minHeight = 0
         minimumHeight = 0
         minWidth = 0
