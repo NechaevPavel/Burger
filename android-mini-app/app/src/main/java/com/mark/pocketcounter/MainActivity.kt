@@ -25,27 +25,71 @@ class MainActivity : Activity() {
     private var count = 0
     private lateinit var countLabel: TextView
 
-    private val backgroundColor = Color.rgb(10, 14, 25)
-    private val panelColor = Color.rgb(22, 29, 45)
-    private val tileColor = Color.rgb(13, 19, 32)
-    private val mintColor = Color.rgb(67, 230, 177)
-    private val mintSoft = Color.rgb(31, 91, 79)
-    private val mutedColor = Color.rgb(157, 171, 194)
+    private var backgroundColor = Color.rgb(10, 14, 25)
+    private var panelColor = Color.rgb(22, 29, 45)
+    private var tileColor = Color.rgb(13, 19, 32)
+    private var mintColor = Color.rgb(67, 230, 177)
+    private var mintSoft = Color.rgb(31, 91, 79)
+    private var mutedColor = Color.rgb(157, 171, 194)
+    private var primaryTextColor = Color.WHITE
+    private var pressedTextColor = backgroundColor
+    private var panelBorderColor = Color.rgb(43, 58, 78)
+    private var dividerColor = Color.rgb(48, 65, 83)
+    private var isDarkTheme = true
     private val landscape: Boolean
         get() = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         count = prefs.getInt("count", 0)
-        window.statusBarColor = backgroundColor
-        window.navigationBarColor = backgroundColor
-        window.decorView.systemUiVisibility = 0
+        applyThemeColors()
         buildScreen()
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
+        applyThemeColors()
         buildScreen()
+    }
+
+    private fun applyThemeColors() {
+        isDarkTheme = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+
+        if (isDarkTheme) {
+            backgroundColor = Color.rgb(10, 14, 25)
+            panelColor = Color.rgb(22, 29, 45)
+            tileColor = Color.rgb(13, 19, 32)
+            mintColor = Color.rgb(67, 230, 177)
+            mintSoft = Color.rgb(31, 91, 79)
+            mutedColor = Color.rgb(157, 171, 194)
+            primaryTextColor = Color.WHITE
+            pressedTextColor = backgroundColor
+            panelBorderColor = Color.rgb(43, 58, 78)
+            dividerColor = Color.rgb(48, 65, 83)
+        } else {
+            backgroundColor = Color.rgb(241, 245, 248)
+            panelColor = Color.rgb(255, 255, 255)
+            tileColor = Color.rgb(232, 238, 242)
+            mintColor = Color.rgb(25, 145, 111)
+            mintSoft = Color.rgb(166, 213, 198)
+            mutedColor = Color.rgb(91, 106, 119)
+            primaryTextColor = Color.rgb(25, 36, 47)
+            pressedTextColor = Color.WHITE
+            panelBorderColor = Color.rgb(218, 227, 232)
+            dividerColor = Color.rgb(210, 220, 226)
+        }
+
+        window.statusBarColor = backgroundColor
+        window.navigationBarColor = backgroundColor
+        var systemBarFlags = 0
+        if (!isDarkTheme) {
+            systemBarFlags = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                systemBarFlags = systemBarFlags or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+            }
+        }
+        window.decorView.systemUiVisibility = systemBarFlags
     }
 
     private fun buildScreen() {
@@ -119,7 +163,7 @@ class MainActivity : Activity() {
             letterSpacing = 0.18f
         }, matchWrap())
 
-        parent.addView(text("Карманный\nсчётчик", if (landscape) 27f else 30f, Color.WHITE, true).apply {
+        parent.addView(text("Карманный\nсчётчик", if (landscape) 27f else 30f, primaryTextColor, true).apply {
             gravity = alignment
             setLineSpacing(0f, 0.96f)
         }, matchWrap().apply { topMargin = dp(9) })
@@ -179,7 +223,7 @@ class MainActivity : Activity() {
                 dp(if (compact) 14 else 22)
             )
             background = rounded(panelColor, 26).apply {
-                setStroke(dp(1), Color.rgb(43, 58, 78))
+                setStroke(dp(1), panelBorderColor)
             }
         }
 
@@ -188,7 +232,7 @@ class MainActivity : Activity() {
             letterSpacing = 0.16f
         }, matchWrap())
 
-        countLabel = text(count.toString(), if (compact) 64f else 76f, Color.WHITE, true).apply {
+        countLabel = text(count.toString(), if (compact) 64f else 76f, primaryTextColor, true).apply {
             gravity = Gravity.CENTER
             includeFontPadding = false
             setShadowLayer(dp(18).toFloat(), 0f, 0f, Color.argb(55, 67, 230, 177))
@@ -199,7 +243,7 @@ class MainActivity : Activity() {
         })
 
         panel.addView(View(this).apply {
-            background = rounded(Color.rgb(48, 65, 83), 2)
+            background = rounded(dividerColor, 2)
         }, LinearLayout.LayoutParams(dp(48), dp(2)).apply {
             bottomMargin = dp(if (compact) 14 else 22)
         })
@@ -212,7 +256,7 @@ class MainActivity : Activity() {
             ViewGroup.LayoutParams.MATCH_PARENT, dp(if (compact) 58 else 66)
         ))
 
-        val minusButton = button("−", tileColor, Color.WHITE, if (compact) 27f else 30f, outlined = true).apply {
+        val minusButton = button("−", tileColor, primaryTextColor, if (compact) 27f else 30f, outlined = true).apply {
             setOnClickListener {
                 if (count > 0) changeCount(count - 1)
             }
@@ -221,7 +265,7 @@ class MainActivity : Activity() {
             ViewGroup.LayoutParams.MATCH_PARENT, 1f
         ).apply { marginEnd = dp(8) })
 
-        val plusButton = button("+", tileColor, Color.WHITE, if (compact) 29f else 32f, outlined = true).apply {
+        val plusButton = button("+", tileColor, primaryTextColor, if (compact) 29f else 32f, outlined = true).apply {
             setOnClickListener { if (count < Int.MAX_VALUE) changeCount(count + 1) }
         }
         buttons.addView(plusButton, LinearLayout.LayoutParams(0,
@@ -294,7 +338,7 @@ class MainActivity : Activity() {
                 intArrayOf(android.R.attr.state_pressed),
                 intArrayOf()
             ),
-            intArrayOf(backgroundColor, textColor)
+            intArrayOf(pressedTextColor, textColor)
         ))
         minHeight = 0
         minimumHeight = 0
