@@ -53,8 +53,7 @@ class MainActivity : Activity() {
         val title = text("Карманный счётчик", 27f, Color.WHITE, true).apply {
             gravity = Gravity.CENTER
         }
-        val titleParams = matchWrap().apply { topMargin = dp(10) }
-        root.addView(title, titleParams)
+        root.addView(title, matchWrap().apply { topMargin = dp(10) })
 
         val subtitle = text("Ничего лишнего. Просто считай.", 14f, mutedColor).apply {
             gravity = Gravity.CENTER
@@ -67,13 +66,12 @@ class MainActivity : Activity() {
             setPadding(dp(20), dp(34), dp(20), dp(28))
             background = rounded(panelColor, 28)
         }
-        val panelParams = LinearLayout.LayoutParams(
+        root.addView(panel, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
         ).apply {
             topMargin = dp(34)
             bottomMargin = dp(24)
-        }
-        root.addView(panel, panelParams)
+        })
 
         panel.addView(text("ТЕКУЩЕЕ ЗНАЧЕНИЕ", 11f, mutedColor, true).apply {
             letterSpacing = 0.12f
@@ -89,8 +87,9 @@ class MainActivity : Activity() {
             bottomMargin = dp(22)
         })
 
-        val divider = View(this).apply { setBackgroundColor(Color.rgb(43, 61, 81)) }
-        panel.addView(divider, LinearLayout.LayoutParams(dp(54), dp(2)).apply {
+        panel.addView(View(this).apply {
+            setBackgroundColor(Color.rgb(43, 61, 81))
+        }, LinearLayout.LayoutParams(dp(54), dp(2)).apply {
             bottomMargin = dp(24)
         })
 
@@ -102,26 +101,21 @@ class MainActivity : Activity() {
             ViewGroup.LayoutParams.MATCH_PARENT, dp(68)
         ))
 
-        val minus = button("−", panelColor, Color.WHITE, 25f)
-        buttons.addView(minus, LinearLayout.LayoutParams(0, dp(64), 1f).apply {
-            marginEnd = dp(10)
-        })
-        minus.setOnClickListener {
+        buttons.addView(button("−", panelColor, Color.WHITE, 25f), 
+            LinearLayout.LayoutParams(0, dp(64), 1f).apply { marginEnd = dp(10) }
+        ).setOnClickListener {
             if (count > 0) changeCount(count - 1)
         }
 
-        val plus = button("+", mintColor, backgroundColor, 29f)
-        buttons.addView(plus, LinearLayout.LayoutParams(0, dp(64), 1f).apply {
-            marginStart = dp(10)
-        })
-        plus.setOnClickListener { changeCount(count + 1) }
+        buttons.addView(button("+", mintColor, backgroundColor, 29f),
+            LinearLayout.LayoutParams(0, dp(64), 1f).apply { marginStart = dp(10) }
+        ).setOnClickListener { changeCount(count + 1) }
 
-        val hint = text("Счёт сохраняется автоматически", 12f, mutedColor).apply {
+        panel.addView(text("Счёт сохраняется автоматически", 12f, mutedColor).apply {
             gravity = Gravity.CENTER
-        }
-        panel.addView(hint, matchWrap().apply { topMargin = dp(22) })
+        }, matchWrap().apply { topMargin = dp(22) })
 
-        val reset = button("СБРОСИТЬ СЧЁТ", backgroundColor, mutedColor, 13f).apply {
+        root.addView(button("СБРОСИТЬ СЧЁТ", backgroundColor, mutedColor, 13f).apply {
             letterSpacing = 0.08f
             setOnClickListener {
                 if (count == 0) return@setOnClickListener
@@ -132,8 +126,7 @@ class MainActivity : Activity() {
                     .setPositiveButton("Сбросить") { _, _ -> changeCount(0) }
                     .show()
             }
-        }
-        root.addView(reset, LinearLayout.LayoutParams(
+        }, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, dp(54)
         ))
 
@@ -178,8 +171,6 @@ class MainActivity : Activity() {
             minimumHeight = 0
             minWidth = 0
             minimumWidth = 0
-            insetTop = 0
-            insetBottom = 0
         }
 
     private fun rounded(color: Int, radius: Int) = GradientDrawable().apply {
