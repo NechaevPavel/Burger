@@ -148,7 +148,7 @@ class MainActivity : Activity() {
             val labels = LinearLayout(this@MainActivity).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER_VERTICAL
-                addView(text("CRAFTED BY MARK", 9f, mintColor, true).apply {
+                addView(text("CRAFTED BY PAVEL & MARK", 9f, mintColor, true).apply {
                     letterSpacing = 0.15f
                 }, matchWrap())
                 addView(text("Small tools. Thoughtfully made.", 9f, mutedColor), matchWrap().apply {
