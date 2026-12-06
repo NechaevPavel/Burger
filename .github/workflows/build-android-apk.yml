@@ -65,10 +65,11 @@ jobs:
           printf '%s' "$ANDROID_SIGNING_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
           chmod 600 "$KEYSTORE_PATH"
           echo "ANDROID_SIGNING_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
-          printf 'ANDROID_SIGNING_STORE_PASSWORD=%s\n' "$ANDROID_SIGNING_STORE_PASSWORD" >> "$GITHUB_ENV"
 
       - name: Build debug APK
         working-directory: android-mini-app
+        env:
+          ANDROID_SIGNING_STORE_PASSWORD: ${{ secrets.ANDROID_SIGNING_STORE_PASSWORD }}
         run: gradle --no-daemon assembleDebug
 
       - name: Upload APK
