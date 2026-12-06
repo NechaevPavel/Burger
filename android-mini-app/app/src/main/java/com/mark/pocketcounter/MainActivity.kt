@@ -119,7 +119,7 @@ class MainActivity : Activity() {
             letterSpacing = 0.18f
         }, matchWrap())
 
-        parent.addView(text("Карманный\\nсчётчик", if (landscape) 27f else 30f, Color.WHITE, true).apply {
+        parent.addView(text("Карманный\nсчётчик", if (landscape) 27f else 30f, Color.WHITE, true).apply {
             gravity = alignment
             setLineSpacing(0f, 0.96f)
         }, matchWrap().apply { topMargin = dp(9) })
