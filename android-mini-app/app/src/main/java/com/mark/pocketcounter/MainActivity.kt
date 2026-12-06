@@ -3,6 +3,7 @@ package com.mark.pocketcounter
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -15,6 +16,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 
 class MainActivity : Activity() {
@@ -22,10 +24,14 @@ class MainActivity : Activity() {
     private var count = 0
     private lateinit var countLabel: TextView
 
-    private val backgroundColor = Color.rgb(11, 18, 32)
-    private val panelColor = Color.rgb(19, 31, 49)
-    private val mintColor = Color.rgb(124, 231, 210)
-    private val mutedColor = Color.rgb(157, 174, 195)
+    private val backgroundColor = Color.rgb(10, 14, 25)
+    private val panelColor = Color.rgb(22, 29, 45)
+    private val tileColor = Color.rgb(13, 19, 32)
+    private val mintColor = Color.rgb(67, 230, 177)
+    private val mintSoft = Color.rgb(31, 91, 79)
+    private val mutedColor = Color.rgb(157, 171, 194)
+    private val landscape: Boolean
+        get() = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,61 +42,124 @@ class MainActivity : Activity() {
         buildScreen()
     }
 
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        buildScreen()
+    }
+
     private fun buildScreen() {
-        val root = LinearLayout(this).apply {
+        if (landscape) buildLandscape() else buildPortrait()
+    }
+
+    private fun buildPortrait() {
+        val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(22), dp(28), dp(22), dp(24))
+            setBackgroundColor(backgroundColor)
+        }
+        addHeader(content, centered = true)
+
+        content.addView(buildCounterPanel(compact = false), LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply {
+            topMargin = dp(28)
+            bottomMargin = dp(20)
+        })
+        content.addView(buildResetButton(), LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, dp(54)
+        ))
+
+        val scroll = ScrollView(this).apply {
+            isFillViewport = true
+            clipToPadding = false
+            setBackgroundColor(backgroundColor)
+            addView(content, ScrollView.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ))
+        }
+        setContentView(scroll)
+    }
+
+    private fun buildLandscape() {
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            setPadding(dp(24), dp(28), dp(24), dp(24))
+            setPadding(dp(26), dp(16), dp(26), dp(16))
             setBackgroundColor(backgroundColor)
         }
 
-        val eyebrow = text("МАЛЕНЬКИЙ ИНСТРУМЕНТ", 12f, mutedColor, true).apply {
-            letterSpacing = 0.14f
-            gravity = Gravity.CENTER
+        val left = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_VERTICAL
         }
-        root.addView(eyebrow, matchWrap())
+        addHeader(left, centered = false)
+        left.addView(View(this), LinearLayout.LayoutParams(1, 0, 1f))
+        left.addView(buildResetButton(), LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, dp(50)
+        ))
 
-        val title = text("Карманный счётчик", 27f, Color.WHITE, true).apply {
-            gravity = Gravity.CENTER
-        }
-        root.addView(title, matchWrap().apply { topMargin = dp(10) })
+        root.addView(left, LinearLayout.LayoutParams(0,
+            ViewGroup.LayoutParams.MATCH_PARENT, 0.82f
+        ).apply { marginEnd = dp(22) })
 
-        val subtitle = text("Ничего лишнего. Просто считай.", 14f, mutedColor).apply {
-            gravity = Gravity.CENTER
-        }
-        root.addView(subtitle, matchWrap().apply { topMargin = dp(8) })
+        root.addView(buildCounterPanel(compact = true), LinearLayout.LayoutParams(
+            0, ViewGroup.LayoutParams.MATCH_PARENT, 1.18f
+        ))
+        setContentView(root)
+    }
 
+    private fun addHeader(parent: LinearLayout, centered: Boolean) {
+        val alignment = if (centered) Gravity.CENTER else Gravity.START
+        parent.addView(text("КАРМАННЫЙ ИНСТРУМЕНТ", 10f, mintColor, true).apply {
+            gravity = alignment
+            letterSpacing = 0.18f
+        }, matchWrap())
+
+        parent.addView(text("Карманный\nсчётчик", if (landscape) 27f else 30f, Color.WHITE, true).apply {
+            gravity = alignment
+            setLineSpacing(0f, 0.96f)
+        }, matchWrap().apply { topMargin = dp(9) })
+
+        parent.addView(text("Ничего лишнего. Просто считай.", 13f, mutedColor).apply {
+            gravity = alignment
+        }, matchWrap().apply { topMargin = dp(9) })
+    }
+
+    private fun buildCounterPanel(compact: Boolean): LinearLayout {
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(dp(20), dp(34), dp(20), dp(28))
-            background = rounded(panelColor, 28)
+            setPadding(
+                dp(if (compact) 18 else 20),
+                dp(if (compact) 14 else 26),
+                dp(if (compact) 18 else 20),
+                dp(if (compact) 14 else 22)
+            )
+            background = rounded(panelColor, 26).apply {
+                setStroke(dp(1), Color.rgb(43, 58, 78))
+            }
         }
-        root.addView(panel, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
-        ).apply {
-            topMargin = dp(34)
-            bottomMargin = dp(24)
-        })
 
-        panel.addView(text("ТЕКУЩЕЕ ЗНАЧЕНИЕ", 11f, mutedColor, true).apply {
-            letterSpacing = 0.12f
+        panel.addView(text("ТЕКУЩЕЕ ЗНАЧЕНИЕ", 10f, mutedColor, true).apply {
             gravity = Gravity.CENTER
+            letterSpacing = 0.16f
         }, matchWrap())
 
-        countLabel = text(count.toString(), 76f, Color.WHITE, true).apply {
+        countLabel = text(count.toString(), if (compact) 64f else 76f, Color.WHITE, true).apply {
             gravity = Gravity.CENTER
             includeFontPadding = false
+            setShadowLayer(dp(18).toFloat(), 0f, 0f, Color.argb(55, 67, 230, 177))
         }
         panel.addView(countLabel, matchWrap().apply {
-            topMargin = dp(18)
-            bottomMargin = dp(22)
+            topMargin = dp(if (compact) 8 else 16)
+            bottomMargin = dp(if (compact) 14 else 20)
         })
 
         panel.addView(View(this).apply {
-            setBackgroundColor(Color.rgb(43, 61, 81))
-        }, LinearLayout.LayoutParams(dp(54), dp(2)).apply {
-            bottomMargin = dp(24)
+            background = rounded(Color.rgb(48, 65, 83), 2)
+        }, LinearLayout.LayoutParams(dp(48), dp(2)).apply {
+            bottomMargin = dp(if (compact) 14 else 22)
         })
 
         val buttons = LinearLayout(this).apply {
@@ -98,45 +167,45 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
         }
         panel.addView(buttons, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, dp(68)
+            ViewGroup.LayoutParams.MATCH_PARENT, dp(if (compact) 58 else 66)
         ))
 
-        val minusButton = button("−", panelColor, Color.WHITE, 25f).apply {
+        val minusButton = button("−", tileColor, Color.WHITE, if (compact) 27f else 30f, outlined = true).apply {
             setOnClickListener {
                 if (count > 0) changeCount(count - 1)
             }
         }
-        buttons.addView(minusButton,
-            LinearLayout.LayoutParams(0, dp(64), 1f).apply { marginEnd = dp(10) }
-        )
+        buttons.addView(minusButton, LinearLayout.LayoutParams(0,
+            ViewGroup.LayoutParams.MATCH_PARENT, 1f
+        ).apply { marginEnd = dp(8) })
 
-        val plusButton = button("+", mintColor, backgroundColor, 29f).apply {
-            setOnClickListener { changeCount(count + 1) }
+        val plusButton = button("+", mintColor, backgroundColor, if (compact) 29f else 32f).apply {
+            setOnClickListener { if (count < Int.MAX_VALUE) changeCount(count + 1) }
         }
-        buttons.addView(plusButton,
-            LinearLayout.LayoutParams(0, dp(64), 1f).apply { marginStart = dp(10) }
-        )
+        buttons.addView(plusButton, LinearLayout.LayoutParams(0,
+            ViewGroup.LayoutParams.MATCH_PARENT, 1f
+        ).apply { marginStart = dp(8) })
 
-        panel.addView(text("Счёт сохраняется автоматически", 12f, mutedColor).apply {
+        panel.addView(text("Счёт сохраняется автоматически", 11f, mutedColor).apply {
             gravity = Gravity.CENTER
-        }, matchWrap().apply { topMargin = dp(22) })
+        }, matchWrap().apply { topMargin = dp(if (compact) 12 else 18) })
 
-        root.addView(button("СБРОСИТЬ СЧЁТ", backgroundColor, mutedColor, 13f).apply {
-            letterSpacing = 0.08f
-            setOnClickListener {
-                if (count == 0) return@setOnClickListener
-                AlertDialog.Builder(this@MainActivity)
-                    .setTitle("Сбросить счёт?")
-                    .setMessage("Текущее значение будет обнулено.")
-                    .setNegativeButton("Отмена", null)
-                    .setPositiveButton("Сбросить") { _, _ -> changeCount(0) }
-                    .show()
-            }
-        }, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, dp(54)
-        ))
+        return panel
+    }
 
-        setContentView(root)
+    private fun buildResetButton() = button(
+        "СБРОСИТЬ СЧЁТ", tileColor, mutedColor, 12f, outlined = true
+    ).apply {
+        letterSpacing = 0.12f
+        setOnClickListener {
+            if (count == 0) return@setOnClickListener
+            AlertDialog.Builder(this@MainActivity)
+                .setTitle("Сбросить счёт?")
+                .setMessage("Текущее значение будет обнулено.")
+                .setNegativeButton("Отмена", null)
+                .setPositiveButton("Сбросить") { _, _ -> changeCount(0) }
+                .show()
+        }
     }
 
     private fun changeCount(value: Int) {
@@ -165,19 +234,27 @@ class MainActivity : Activity() {
             if (bold) setTypeface(typeface, Typeface.BOLD)
         }
 
-    private fun button(label: String, color: Int, textColor: Int, size: Float) =
-        Button(this).apply {
-            text = label
-            textSize = size
-            setTextColor(textColor)
-            isAllCaps = false
-            stateListAnimator = null
-            background = rounded(color, 18)
-            minHeight = 0
-            minimumHeight = 0
-            minWidth = 0
-            minimumWidth = 0
+    private fun button(
+        label: String,
+        color: Int,
+        textColor: Int,
+        size: Float,
+        outlined: Boolean = false
+    ) = Button(this).apply {
+        text = label
+        textSize = size
+        setTextColor(textColor)
+        isAllCaps = false
+        stateListAnimator = null
+        background = rounded(color, 18).apply {
+            if (outlined) setStroke(dp(1), mintSoft)
         }
+        minHeight = 0
+        minimumHeight = 0
+        minWidth = 0
+        minimumWidth = 0
+        setPadding(dp(8), 0, dp(8), 0)
+    }
 
     private fun rounded(color: Int, radius: Int) = GradientDrawable().apply {
         setColor(color)
